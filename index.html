@@ -510,9 +510,9 @@ button:hover:after{animation:premium-button-sheen .8s ease}
 <span class="tag">運賃比較ツール・検証版</span><h2>① 条件</h2>
 <div class="grid">
 <div class="field"><label>利用者</label><select id="age"><option value="adult">大人</option><option value="child">小児</option></select></div>
-<div class="field"><label>フリーパス価格</label><input id="passPrice" value="1720" type="number" min="0"></div>
+<div class="field"><label>比較するフリーパス</label><select id="passType"><option value="tokyo_free">東京フリーきっぷ</option><option value="ward">都区内パス（JRのみ）</option></select></div><div class="field"><label>フリーパス価格</label><input id="passPrice" value="1720" type="number" min="0"></div>
 </div>
-<p class="hint">初期価格：大人1,720円／小児860円。購入した券面の金額と異なる場合は修正してください。</p>
+<p class="hint" id="passPriceHint">東京フリーきっぷ：大人1,720円／小児860円。購入した券面の金額と異なる場合は修正してください。</p>
 </section>
 <section class="card">
 <h2>② 乗車した区間</h2><div id="trips"></div>
@@ -930,7 +930,8 @@ function scopeFor(d){
  return {ok:false,msg:'対象範囲を確認できません'};
 }
 function update(){
- let sum=0,known=0,unknown=0;
+ let sum=0,comparisonSum=0,known=0,unknown=0;
+ const passType=document.getElementById('passType').value;
  [...trips.children].forEach(d=>{
   const line=d.querySelector('.line').value,sel=d.querySelector('.from'),to=d.querySelector('.to'),amt=d.querySelector('.amount');
   if(!line||!sel.value){amt.textContent='未選択';return;}
@@ -944,7 +945,7 @@ function update(){
     const km=metroDistance(line,a,b);
     if(!to.value){amt.textContent='降車駅を選択';}
     else if(km===null){amt.textContent='距離データ未登録';unknown++;}
-    else if(f!==null){amt.textContent=yen(f)+`（${km.toFixed(1)}km）`;sum+=f;known++;}
+    else if(f!==null){amt.textContent=yen(f)+`（${km.toFixed(1)}km）`;sum+=f;if(passType==='tokyo_free'||line.startsWith('JR'))comparisonSum+=f;known++;}
     else{amt.textContent='運賃表の対象外';unknown++;}
   }
   else if(line.startsWith('JR')){
@@ -952,7 +953,7 @@ function update(){
     const km=jrDistanceAuto(line,a,b);
     if(!to.value){amt.textContent='降車駅を選択';}
     else if(km===null){amt.textContent='このJR区間の距離データは未登録';unknown++;}
-    else if(f!==null){amt.textContent=yen(f)+`（営業キロ ${km.toFixed(1)}km）`;sum+=f;known++;}
+    else if(f!==null){amt.textContent=yen(f)+`（営業キロ ${km.toFixed(1)}km）`;sum+=f;if(passType==='tokyo_free'||line.startsWith('JR'))comparisonSum+=f;known++;}
     else{amt.textContent='運賃表の対象外';unknown++;}
   }
   else if(line.startsWith('都営地下鉄')){
@@ -960,35 +961,37 @@ function update(){
     const km=toeiDistanceAuto(line,a,b);
     if(!to.value){amt.textContent='降車駅を選択';}
     else if(km===null){amt.textContent='距離データ未登録';unknown++;}
-    else if(f!==null){amt.textContent=yen(f)+`（自動計算 ${km.toFixed(1)}km・参考値）`;sum+=f;known++;}
+    else if(f!==null){amt.textContent=yen(f)+`（自動計算 ${km.toFixed(1)}km・参考値）`;sum+=f;if(passType==='tokyo_free'||line.startsWith('JR'))comparisonSum+=f;known++;}
     else{amt.textContent='運賃表の対象外';unknown++;}
   }
   else if(line.startsWith('都営バス')){
-    if(f!==null){amt.textContent=yen(f)+'（1乗車・紙のきっぷ運賃）';sum+=f;known++;}
+    if(f!==null){amt.textContent=yen(f)+'（1乗車・紙のきっぷ運賃）';sum+=f;if(passType==='tokyo_free'||line.startsWith('JR'))comparisonSum+=f;known++;}
     else{amt.textContent='運賃未設定';unknown++;}
   }
   else if(line.startsWith('日暮里・舎人ライナー')){
     const a=sel.options[sel.selectedIndex]?.text||'',b=to.options[to.selectedIndex]?.text||'',km=toneriDistance(a,b);
     if(!to.value){amt.textContent='降車駅を選択';}
     else if(km===null){amt.textContent='駅間距離データ未登録';unknown++;}
-    else if(f!==null){amt.textContent=yen(f)+`（${km.toFixed(1)}km）`;sum+=f;known++;}
+    else if(f!==null){amt.textContent=yen(f)+`（${km.toFixed(1)}km）`;sum+=f;if(passType==='tokyo_free'||line.startsWith('JR'))comparisonSum+=f;known++;}
     else{amt.textContent='運賃表の対象外';unknown++;}
   }
-  else if(line==='東京さくらトラム（都電荒川線）'&&sel.value&&to.value){amt.textContent=yen(f)+'（紙のきっぷ運賃）';sum+=f;known++;}
+  else if(line==='東京さくらトラム（都電荒川線）'&&sel.value&&to.value){amt.textContent=yen(f)+'（紙のきっぷ運賃）';sum+=f;if(passType==='tokyo_free'||line.startsWith('JR'))comparisonSum+=f;known++;}
   else if(!to.value){amt.textContent='降車駅を選択';}
   else{amt.textContent='公式駅間距離・運賃データ未登録';unknown++;}
  });
- const p=Math.max(0,Number(document.getElementById('passPrice').value)||0),diff=sum-p;
+ const p=Math.max(0,Number(document.getElementById('passPrice').value)||0),diff=comparisonSum-p;
  document.getElementById('total').textContent=yen(sum)+(unknown?' ＋未確定区間':'');
  document.getElementById('pass').textContent=yen(p);
  document.getElementById('diff').textContent=(diff>=0?'+':'−')+yen(Math.abs(diff));
- document.getElementById('verdict').textContent=unknown?'一部区間の運賃が未確定です。正確な元取り判定には公式運賃の確認が必要です。':known?(diff>=0?`元が取れた！ ${yen(diff)} お得！`:`あと ${yen(-diff)} で元が取れる！`):'区間を登録してみよう！';
+ document.getElementById('verdict').textContent=passType==='ward'?(comparisonSum===0?'JRの対象区間を登録してください。':(diff>=0?`都区内パスの元が取れた！ ${yen(diff)} お得！`:`JRの対象運賃はあと ${yen(-diff)} で元が取れる！`)):(unknown?'一部区間の運賃が未確定です。正確な元取り判定には公式運賃の確認が必要です。':known?(diff>=0?`元が取れた！ ${yen(diff)} お得！`:`あと ${yen(-diff)} で元が取れる！`):'区間を登録してみよう！');
 }
 document.getElementById('add').onclick=()=>createTrip();
-document.getElementById('age').onchange=()=>{document.getElementById('passPrice').value=document.getElementById('age').value==='adult'?1720:860;update();};
+function syncPassPrice(){const age=document.getElementById('age').value,type=document.getElementById('passType').value,adult=type==='ward'?870:1720,child=type==='ward'?430:860;document.getElementById('passPrice').value=age==='adult'?adult:child;document.getElementById('passPriceHint').textContent=type==='ward'?'都区内パス：大人870円／小児430円。JRの東京23区内対象区間のみを比較します。':'東京フリーきっぷ：大人1,720円／小児860円。購入した券面の金額と異なる場合は修正してください。';}
+document.getElementById('age').onchange=()=>{syncPassPrice();update();};
+document.getElementById('passType').onchange=()=>{syncPassPrice();update();};
 document.getElementById('passPrice').oninput=update;
 document.getElementById('sample').onclick=()=>{trips.innerHTML='';createTrip('JR山手線');createTrip('東京メトロ銀座線');createTrip('都営地下鉄浅草線');};
-document.getElementById('reset').onclick=()=>{trips.innerHTML='';document.getElementById('age').value='adult';document.getElementById('passPrice').value=1720;createTrip();update();};
+document.getElementById('reset').onclick=()=>{trips.innerHTML='';document.getElementById('age').value='adult';document.getElementById('passType').value='tokyo_free';syncPassPrice();createTrip();update();};
 document.getElementById('save').onclick=()=>{
  const rows=[...trips.children].map(d=>`${d.querySelector('.line').value}　${d.querySelector('.from').selectedOptions[0]?.text||''} → ${d.querySelector('.to').selectedOptions[0]?.text||''}　${d.querySelector('.amount').textContent}`).filter(x=>!x.startsWith('　'));
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
