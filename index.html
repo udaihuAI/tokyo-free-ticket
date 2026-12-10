@@ -495,11 +495,13 @@ button:hover:after{animation:premium-button-sheen .8s ease}
 
 /* Phase 15: mobile and touch usability */
 .rail-tabs{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:3px 2px 8px}.rail-tabs>*{flex:0 0 auto}.route-library-item,.transfer-saved-row{min-width:0;overflow-wrap:anywhere}.route-library-item button,.transfer-saved-row button,.route-map-button{min-height:42px}.station-route-actions{display:flex;flex-wrap:wrap;gap:8px}.station-route-actions button{min-height:42px}input,select,button{max-width:100%}#railTransferView .grid{min-width:0}@media(max-width:640px){main.wrap{padding-left:12px;padding-right:12px}.rail-result{padding:14px}.rail-result-top{align-items:flex-start;gap:8px}.rail-steps{overflow-wrap:anywhere}.route-library-item{align-items:flex-start}.route-library-item button,.transfer-saved-row button{flex:1 1 auto}.station-route-actions button{flex:1 1 100%}#railNetwork{height:min(62vh,520px);min-height:320px}}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Dedicated changelog page */
+.history-hero{background:linear-gradient(135deg,rgba(229,239,255,.88),rgba(239,234,255,.72))}.history-current{margin-top:16px;padding:16px;border:1px solid rgba(88,133,211,.22);border-radius:16px;background:rgba(255,255,255,.55);display:grid;gap:5px}.history-current>strong{font-size:12px;color:#3265bd}.history-current>span{font-size:12px;color:var(--page-muted)}.history-current>b{font-size:17px}.history-current p,.history-item p{margin:0;color:var(--page-muted);font-size:13px;line-height:1.75}.history-list{display:grid;gap:0}.history-item{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;padding:17px 0;border-bottom:1px solid var(--glass-border)}.history-item:last-child{border-bottom:0}.history-version{align-self:start;justify-self:start;padding:5px 9px;border-radius:999px;background:rgba(69,116,205,.13);color:#3265bd;font-size:10px;font-weight:850;letter-spacing:.04em}.history-item h3{font-size:15px;margin:0 0 5px}.history-footnote{padding:0 4px}@media(max-width:560px){.history-item{grid-template-columns:1fr;gap:7px}.history-version{justify-self:start}}@media(prefers-color-scheme:dark){.history-hero{background:linear-gradient(135deg,rgba(36,58,96,.8),rgba(54,45,89,.7))}.history-current{background:rgba(15,29,50,.55);border-color:rgba(145,177,232,.18)}.history-version{background:rgba(72,112,183,.25);color:#c8dcff}}
 </style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script></head>
 <body>
 <header><div class="wrap"><h1>東京フリーきっぷ 元取りチェッカー v25</h1><p>乗車区間の通常運賃と東京フリーきっぷの価格を比較。未整備データは推測せず、確認が必要な区間として表示します。</p></div></header>
 <details class="guide-card"><summary>📘 はじめての方へ：使い方チュートリアル</summary><div class="guide-content"><p><b>このサイトでは、東京フリーきっぷで運賃がお得になるかの確認と、対象路線・駅の検索ができます。</b></p><ol><li><b>元取りチェッカー</b>：利用者（大人・小児）とフリーパス価格を確認します。</li><li><b>乗車区間を追加</b>：乗った路線・出発駅・到着駅を選びます。複数回乗った場合は「＋ 区間を追加」で追加します。</li><li><b>結果を確認</b>：通常運賃の合計とフリーパス価格、差額を比較します。未登録の区間は確認が必要と表示されます。</li><li><b>対象区間マップ</b>：画面上部の「対象区間マップ」を開きます。「ネットワーク」で路線全体、「路線別」で各駅、「駅別」で接続路線、「乗り換え検索」で出発駅から到着駅までの候補を確認できます。</li><li><b>検索のコツ</b>：会社フィルターでJR・東京メトロ・都営地下鉄などを絞り、駅名検索で駅を探せます。駅を選ぶと駅別情報へ移動します。</li></ol><p class="guide-note">※マップの経路・所要時間は登録データによる参考表示です。実際の運行状況や時刻表とは異なります。</p></div></details>
-<main class="wrap"><nav class="app-nav" aria-label="画面切り替え"><button type="button" class="app-nav-btn active" data-screen="calculator">元取りチェッカー</button><button type="button" class="app-nav-btn" data-screen="map">対象区間マップ</button><button type="button" class="app-nav-btn" data-screen="both">両方表示</button></nav><div class="app-layout" id="appLayout"><div id="calculatorPanel" class="app-panel">
+<main class="wrap"><nav class="app-nav" aria-label="画面切り替え"><button type="button" class="app-nav-btn active" data-screen="calculator">元取りチェッカー</button><button type="button" class="app-nav-btn" data-screen="map">対象区間マップ</button><button type="button" class="app-nav-btn" data-screen="both">両方表示</button><button type="button" class="app-nav-btn" data-screen="history">更新履歴</button></nav><div class="app-layout" id="appLayout"><div id="calculatorPanel" class="app-panel">
 <section class="card" style="border-color:#e5bd69;background:#fffaf0">
 <strong>更新：東京メトロ全9路線（丸ノ内線方南町支線を含む）を対象に、登録済みの駅間距離データから自動計算します。区間データが未登録の場合は推測せず、計算を保留します。</strong>
 <p class="hint" style="margin:6px 0 0;color:#765719">都営バスは23区内の一般系統（大人210円・小児110円）、学バス（大人180円・小児90円）、C・H01系統（大人190円・小児100円）を1乗車ごとに計上できます。江東01は東京フリーきっぷ対象外です。多摩地域・深夜バスは未対応です。</p>
@@ -572,7 +574,18 @@ button:hover:after{animation:premium-button-sheen .8s ease}
   <p class="rail-muted">経路検索は登録済み路線と駅外乗換データを使った参考ルートです。駅外乗換が含まれる場合は「徒歩約○分」と表示し、合計所要時間にも加算します。徒歩時間・駅間時間は概算で、実際の歩行経路・信号待ち・時刻表・構内移動時間とは異なる場合があります。データ未登録の区間は検索できません。</p>
  </div>
 </div>
-<p class="hint" style="margin-top:12px">※サイト内に登録された駅・区間データを表示する模式路線図です。実際の地理的位置や全列車の運転系統を正確な縮尺で表すものではありません。都営バスは停留所別データが未整備のため、路線図には含めず、対象範囲注記で扱います。</p></section></div></div></main><script>
+<p class="hint" style="margin-top:12px">※サイト内に登録された駅・区間データを表示する模式路線図です。実際の地理的位置や全列車の運転系統を正確な縮尺で表すものではありません。都営バスは停留所別データが未整備のため、路線図には含めず、対象範囲注記で扱います。</p></section></div><div id="historyPanel" class="app-panel" hidden>
+<section class="card history-hero"><span class="tag">CHANGELOG</span><h2>更新履歴</h2><p class="hint">東京フリーきっぷ 元取りチェッカーの主な機能追加・改善をまとめています。</p><div class="history-current"><strong>最新の更新</strong><span>2026年12月11日</span><b>更新履歴ページを追加</b><p>これまでの改善内容を専用画面で確認できるようになりました。</p></div></section>
+<section class="card"><h2>これまでの主なアップデート</h2><div class="history-list">
+<article class="history-item"><span class="history-version">MAP 01</span><div><h3>鉄道路線ネットワークを拡充</h3><p>JR・東京メトロ・都営地下鉄などの路線と駅を収録。路線別・駅別に確認できるようにしました。</p></div></article>
+<article class="history-item"><span class="history-version">MAP 02</span><div><h3>駅検索・乗り換え検索を改善</h3><p>駅名検索、接続路線の確認、複数候補の経路検索に対応しました。</p></div></article>
+<article class="history-item"><span class="history-version">MAP 03</span><div><h3>地図表示と路線カラーを強化</h3><p>地図上で駅を選択できる機能、路線カラーの凡例、経路の地図表示を追加しました。</p></div></article>
+<article class="history-item"><span class="history-version">MAP 04</span><div><h3>駅情報・乗換時間のカスタマイズ</h3><p>駅詳細、前後の駅、駅ごとの乗換時間設定と保存・編集機能を追加しました。</p></div></article>
+<article class="history-item"><span class="history-version">MAP 05</span><div><h3>お気に入り・検索履歴・候補経路</h3><p>駅や経路のお気に入り、最近の検索履歴、複数の経路候補を利用できるようにしました。</p></div></article>
+<article class="history-item"><span class="history-version">UI UPDATE</span><div><h3>デザイン・操作性を改善</h3><p>Liquid Glassを取り入れた表示、アニメーション、スマートフォン・タブレット向けレイアウトを調整しました。</p></div></article>
+</div></section>
+<p class="hint history-footnote">※過去の更新は主な機能単位で整理しています。個々の公開日時・細かな修正日時をすべて記録したものではありません。</p>
+</div></div></main><script>
 const stations={
 "JR山手線":"大崎,五反田,目黒,恵比寿,渋谷,原宿,代々木,新宿,新大久保,高田馬場,目白,池袋,大塚,巣鴨,駒込,田端,西日暮里,日暮里,鶯谷,上野,御徒町,秋葉原,神田,東京,有楽町,新橋,浜松町,田町,高輪ゲートウェイ,品川",
 "JR中央線快速":"東京,神田,御茶ノ水,四ツ谷,新宿,中野,高円寺,阿佐ケ谷,荻窪,西荻窪",
@@ -1014,7 +1027,7 @@ createTrip();
  document.getElementById('mapClear').addEventListener('click',()=>{fromName='';toName='';render();});render();
 })();
 
-(function(){const layout=document.getElementById('appLayout'),calc=document.getElementById('calculatorPanel'),map=document.getElementById('mapAppPanel');document.querySelectorAll('.app-nav-btn').forEach(btn=>btn.addEventListener('click',()=>{const mode=btn.dataset.screen;layout.classList.toggle('both',mode==='both');calc.hidden=mode==='map';map.hidden=mode==='calculator';document.querySelectorAll('.app-nav-btn').forEach(b=>b.classList.toggle('active',b===btn));if(mode!=='calculator'){document.dispatchEvent(new Event('rail-map-show'));}}));})();</script>
+(function(){const layout=document.getElementById('appLayout'),calc=document.getElementById('calculatorPanel'),map=document.getElementById('mapAppPanel'),history=document.getElementById('historyPanel');document.querySelectorAll('.app-nav-btn').forEach(btn=>btn.addEventListener('click',()=>{const mode=btn.dataset.screen;layout.classList.toggle('both',mode==='both');calc.hidden=mode==='map'||mode==='history';map.hidden=mode==='calculator'||mode==='history';history.hidden=mode!=='history';document.querySelectorAll('.app-nav-btn').forEach(b=>b.classList.toggle('active',b===btn));if(mode==='map'||mode==='both'){document.dispatchEvent(new Event('rail-map-show'));}}));})();</script>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
